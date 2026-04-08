@@ -1,0 +1,53 @@
+# OpenEnv metadata — Customer Support Email Environment
+environment:
+  name: customer_support_email
+  description: >
+    Process customer support emails: spam classification, short replies,
+    and full professional responses with tone, apology, and solution.
+  version: "1.0.0"
+
+action_space:
+  type: text
+  description: >
+    A single UTF-8 string. For easy tasks, output "spam" or "not_spam".
+    For medium/hard tasks, output the email body of the agent's reply.
+
+observation_space:
+  type: structured_text
+  description: >
+    Fields exposed to the agent — task name, difficulty, instructions,
+    email subject, and email body (no hidden labels).
+  fields:
+    - name: task
+      type: string
+    - name: difficulty
+      type: string
+      enum: [easy, medium, hard]
+    - name: instructions
+      type: string
+    - name: email_subject
+      type: string
+    - name: email_body
+      type: string
+
+tasks:
+  - name: classify_spam_easy
+    difficulty: easy
+    description: Classify the email as spam or not_spam.
+  - name: reply_short_medium
+    difficulty: medium
+    description: Generate a short helpful customer reply.
+  - name: reply_full_hard
+    difficulty: hard
+    description: >
+      Generate a full professional response including polite tone,
+      apology where appropriate, and a clear solution with next steps.
+
+reward:
+  range: [0.0, 1.0]
+  rules:
+    - correct_classification: 1.0
+    - incorrect_classification: 0.0
+    - partial_helpful_reply: 0.5
+    - full_structured_professional_reply: 1.0
+    - incorrect_or_missing: 0.0
